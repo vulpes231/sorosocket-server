@@ -1,6 +1,5 @@
 import express from "express";
 import dotenv from "dotenv";
-import indexRoute from "./routes/root.js";
 import cors from "cors";
 import {
 	connectDatabase,
@@ -9,6 +8,10 @@ import {
 } from "./configs/configs.js";
 import cookieParser from "cookie-parser";
 import { errorLogger, requestLogger } from "./middlewares/loggers.js";
+
+//router files
+import indexRoute from "./routes/root.js";
+import authRoute from "./routes/auth.js";
 
 dotenv.config();
 
@@ -28,6 +31,7 @@ app.use(cookieParser());
 
 // ========== ROUTES ==========
 app.use("/", indexRoute);
+app.use("/auth", authRoute);
 
 // 1. 404 handler for unmatched routes
 app.use("/api/v1/", (req, res) => {
