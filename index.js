@@ -2,34 +2,45 @@ import express from "express";
 import dotenv from "dotenv";
 import indexRoute from "./routes/root.js";
 import cors from "cors";
-import { connectDatabase, corsOptions } from "./configs/configs.js";
+import {
+	connectDatabase,
+	corsOptions,
+	disconnectDatabase,
+} from "./configs/configs.js";
 import cookieParser from "cookie-parser";
 import { errorLogger, requestLogger } from "./middlewares/loggers.js";
 
 dotenv.config();
 
 const PORT = process.env.PORT || 3000;
-
 const app = express();
 
-connectDatabase();
+// ========== MIDDLEWARE ==========
 
-// middlewares
+// 1. Logging first
 app.use(requestLogger);
+
+// 2. Security & Parsing
 app.use(cors(corsOptions));
 app.use(express.urlencoded({ extended: false }));
 app.use(express.json());
 app.use(cookieParser());
 
-// routes
+// ========== ROUTES ==========
 app.use("/", indexRoute);
 
-app.listen(PORT, () =>
-	console.log(`Server started on http://localhost:${PORT}`)
-);
+// 1. 404 handler for unmatched routes
+app.use("/api/v1/", (req, res) => {
+	res.status(404).json({
+		success: false,
+		message: `Route ${req.originalUrl} not found`,
+	});
+});
 
+// 2. Error logger middleware
 app.use(errorLogger);
 
+// 3. Final error handler
 app.use((error, req, res, next) => {
 	res.status(error.code || 500).json({
 		success: false,
@@ -37,3 +48,36 @@ app.use((error, req, res, next) => {
 		...(process.env.NODE_ENV === "development" && { stack: error.stack }),
 	});
 });
+
+// ========== SERVER START ==========
+async function startServer() {
+	try {
+		// await connectDatabase();
+
+		app.listen(PORT, () =>
+			console.log(`Server started on http://localhost:${PORT}`)
+		);
+	} catch (error) {
+		console.error("💥 Failed to start server:", error.message);
+		await disconnectDatabase();
+		process.exit(1);
+	}
+}
+
+async function gracefulShutdown() {
+	console.log("🛑 Shutting down gracefully...");
+
+	try {
+		await disconnectDatabase();
+		console.log("✅ Database disconnected");
+	} catch (error) {
+		console.error("❌ Error during database disconnect:", error);
+	}
+
+	process.exit(0);
+}
+
+process.on("SIGTERM", gracefulShutdown);
+process.on("SIGINT", gracefulShutdown);
+
+startServer();

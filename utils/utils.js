@@ -64,6 +64,12 @@ export class ConflictError extends CustomError {
 	}
 }
 
+export class NotFoundError extends CustomError {
+	constructor(message) {
+		super(message, 404);
+	}
+}
+
 export class DatabaseError extends CustomError {
 	constructor(message) {
 		super(message, 500);
