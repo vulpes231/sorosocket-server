@@ -1,11 +1,10 @@
-// middlewares/socketAuth.js
-import { verifyToken } from "../utils/tokenUtils.js";
+import { AuthError, verifyToken } from "../utils/utils.js";
 
 export const socketAuth = (socket, next) => {
 	try {
 		const token = socket.handshake.auth.token;
 		if (!token) {
-			return next(new Error("Authentication required"));
+			return next(new AuthError("Authentication required"));
 		}
 
 		const decoded = verifyToken(token);

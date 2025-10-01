@@ -1,6 +1,6 @@
 import mongoose, { Schema } from "mongoose";
 
-const messageSchema = new Schema(
+export const messageSchema = new Schema(
 	{
 		content: { type: String, required: true },
 		sender: { type: Schema.Types.ObjectId, required: true, ref: "User" },

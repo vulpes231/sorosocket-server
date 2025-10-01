@@ -1,5 +1,5 @@
 import mongoose, { Schema } from "mongoose";
-import Message from "./Message.js";
+import { messageSchema } from "./Message.js";
 
 const chatSchema = new Schema(
 	{
@@ -15,7 +15,7 @@ const chatSchema = new Schema(
 				required: true,
 			},
 		],
-		messages: [Message],
+		messages: [messageSchema],
 		lastMessage: {
 			type: Schema.Types.ObjectId,
 			ref: "Message",

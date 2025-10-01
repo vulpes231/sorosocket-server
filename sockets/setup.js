@@ -15,7 +15,7 @@ export const setupWebSockets = (server) => {
 	io.use(socketAuth);
 
 	io.on("connection", (socket) => {
-		console.log(`User ${socket.userId} connected`);
+		console.log(`User ${socket.username} connected`);
 
 		// Register socket event handlers
 		handleSendMessage(socket);
@@ -26,7 +26,7 @@ export const setupWebSockets = (server) => {
 		});
 
 		socket.on("disconnect", () => {
-			console.log(`User ${socket.userId} disconnected`);
+			console.log(`User ${socket.username} disconnected`);
 		});
 	});
 
