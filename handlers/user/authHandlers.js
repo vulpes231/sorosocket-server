@@ -2,7 +2,7 @@ import {
 	createAccount,
 	loginSession,
 	logoutSession,
-} from "../services/authService.js";
+} from "../../services/authService.js";
 
 export const signupAccount = async (req, res, next) => {
 	const formData = req.body;

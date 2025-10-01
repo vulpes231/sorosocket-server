@@ -11,7 +11,8 @@ import { errorLogger, requestLogger } from "./middlewares/loggers.js";
 
 //router files
 import indexRoute from "./routes/root.js";
-import authRoute from "./routes/auth.js";
+import authRoute from "./routes/user/auth.js";
+import userRoute from "./routes/user/user.js";
 
 dotenv.config();
 
@@ -32,6 +33,7 @@ app.use(cookieParser());
 // ========== ROUTES ==========
 app.use("/", indexRoute);
 app.use("/auth", authRoute);
+app.use("/user", userRoute);
 
 // 1. 404 handler for unmatched routes
 app.use("/api/v1/", (req, res) => {

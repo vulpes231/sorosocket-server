@@ -7,6 +7,23 @@ const signinSchema = Joi.object({
 	password: Joi.string().min(8).required(),
 });
 
+const updateUserSchema = Joi.object({
+	firstname: Joi.string()
+		.pattern(/^[A-Za-z\s\-']+$/)
+		.required()
+		.messages({
+			"string.pattern.base":
+				"First name should contain only letters, spaces, hyphens, and apostrophes",
+		}),
+	lastname: Joi.string()
+		.pattern(/^[A-Za-z\s\-']+$/)
+		.required()
+		.messages({
+			"string.pattern.base":
+				"Last name should contain only letters, spaces, hyphens, and apostrophes",
+		}),
+});
+
 const signupSchema = Joi.object({
 	email: Joi.string().email().required(),
 	password: Joi.string()
@@ -16,27 +33,35 @@ const signupSchema = Joi.object({
 	username: Joi.string().alphanum().min(3).max(20).required(),
 });
 
-export const verifyFormData = (req, res, next) => {
+export const validateSignup = (req, res, next) =>
+	validateRequest(signupSchema, req, res, next);
+
+export const validateSignin = (req, res, next) =>
+	validateRequest(signinSchema, req, res, next);
+
+export const validateUserUpdate = (req, res, next) =>
+	validateRequest(updateUserSchema, req, res, next);
+
+function validateRequest(schema, req, res, next) {
 	if (!req.body || Object.keys(req.body).length === 0) {
 		return next(new ValidationError("Request body is required"));
 	}
 
-	try {
-		const isSignin = req.url.includes("signin");
-		const schema = isSignin ? signinSchema : signupSchema;
+	const { error, value } = schema.validate(req.body, {
+		abortEarly: false,
+		stripUnknown: true,
+	});
 
-		const { error, value } = schema.validate(req.body);
-
-		if (error) {
-			throw new ValidationError(error.details[0].message);
-		}
-
-		req.body = value;
-		next();
-	} catch (error) {
-		next(error);
+	if (error) {
+		const errorMessage = error.details
+			.map((detail) => detail.message)
+			.join(", ");
+		return next(new ValidationError(errorMessage));
 	}
-};
+
+	req.body = value;
+	next();
+}
 
 export const verifyToken = (req, res, next) => {
 	try {

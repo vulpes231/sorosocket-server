@@ -1,5 +1,5 @@
-import User from "../models/User";
-import { NotFoundError, ServerError } from "../utils/utils";
+import User from "../models/User.js";
+import { NotFoundError, ServerError } from "../utils/utils.js";
 
 export async function fetchUserInfo(userId) {
 	try {
