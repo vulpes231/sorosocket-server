@@ -31,6 +31,24 @@ export async function logEvent(message, fileName) {
 	}
 }
 
+export const verifyToken = (token) => {
+	try {
+		const decoded = jwt.verify(token, process.env.ACCESS_TOKEN_SECRET);
+		return {
+			userId: decoded.userId,
+			username: decoded.username,
+		};
+	} catch (error) {
+		if (error.name === "TokenExpiredError") {
+			throw new Error("Token has expired!");
+		}
+		if (error.name === "JsonWebTokenError") {
+			throw new Error("Invalid token!");
+		}
+		throw error;
+	}
+};
+
 export class CustomError extends Error {
 	constructor(message, code) {
 		super(message);

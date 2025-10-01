@@ -7,13 +7,13 @@ import {
 import {
 	validateSignin,
 	validateSignup,
-	verifyToken,
+	verifyTokenMiddleware,
 } from "../../middlewares/validators.js";
 
 const router = Router();
 
 router.route("/signin").post(validateSignin, signinAccount);
 router.route("/signup").post(validateSignup, signupAccount);
-router.route("/signout").put(verifyToken, signoutAccount);
+router.route("/signout").put(verifyTokenMiddleware, signoutAccount);
 
 export default router;

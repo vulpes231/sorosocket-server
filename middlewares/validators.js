@@ -1,5 +1,5 @@
 import Joi from "joi";
-import { AuthError, ValidationError } from "../utils/utils.js";
+import { AuthError, ValidationError, verifyToken } from "../utils/utils.js";
 import jwt from "jsonwebtoken";
 
 const signinSchema = Joi.object({
@@ -63,7 +63,7 @@ function validateRequest(schema, req, res, next) {
 	next();
 }
 
-export const verifyToken = (req, res, next) => {
+export const verifyTokenMiddleware = (req, res, next) => {
 	try {
 		const authHeaders = req.headers.authorization || req.headers.Authorization;
 
@@ -80,7 +80,8 @@ export const verifyToken = (req, res, next) => {
 			throw new AuthError("Token not provided!");
 		}
 
-		const decoded = jwt.verify(token, process.env.ACCESS_TOKEN_SECRET);
+		// Use the reusable function
+		const decoded = verifyToken(token);
 
 		req.user = {
 			userId: decoded.userId,
@@ -89,13 +90,6 @@ export const verifyToken = (req, res, next) => {
 
 		next();
 	} catch (error) {
-		if (error.name === "TokenExpiredError") {
-			return next(new AuthError("Token has expired!"));
-		}
-		if (error.name === "JsonWebTokenError") {
-			return next(new AuthError("Invalid token!"));
-		}
-
 		next(error);
 	}
 };

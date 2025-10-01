@@ -2,14 +2,14 @@ import { Router } from "express";
 import { getUser, updateUser } from "../../handlers/user/userHandlers.js";
 import {
 	validateUserUpdate,
-	verifyToken,
+	verifyTokenMiddleware,
 } from "../../middlewares/validators.js";
 
 const router = Router();
 
 router
 	.route("/")
-	.get(verifyToken, getUser)
-	.put(verifyToken, validateUserUpdate, updateUser);
+	.get(verifyTokenMiddleware, getUser)
+	.put(verifyTokenMiddleware, validateUserUpdate, updateUser);
 
 export default router;

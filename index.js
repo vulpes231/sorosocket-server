@@ -1,6 +1,7 @@
 import express from "express";
 import dotenv from "dotenv";
 import cors from "cors";
+import { createServer } from "http";
 import {
 	connectDatabase,
 	corsOptions,
@@ -13,11 +14,16 @@ import { errorLogger, requestLogger } from "./middlewares/loggers.js";
 import indexRoute from "./routes/root.js";
 import authRoute from "./routes/user/auth.js";
 import userRoute from "./routes/user/user.js";
+import chatRoute from "./routes/user/chat.js";
+import { setupWebSockets } from "./sockets/setup.js";
 
 dotenv.config();
 
 const PORT = process.env.PORT || 3000;
 const app = express();
+const server = createServer(app);
+
+setupWebSockets(server);
 
 // ========== MIDDLEWARE ==========
 
@@ -34,14 +40,7 @@ app.use(cookieParser());
 app.use("/", indexRoute);
 app.use("/auth", authRoute);
 app.use("/user", userRoute);
-
-// 1. 404 handler for unmatched routes
-app.use("/api/v1/", (req, res) => {
-	res.status(404).json({
-		success: false,
-		message: `Route ${req.originalUrl} not found`,
-	});
-});
+app.use("/chat", chatRoute);
 
 // 2. Error logger middleware
 app.use(errorLogger);
@@ -60,7 +59,7 @@ async function startServer() {
 	try {
 		await connectDatabase();
 
-		app.listen(PORT, () =>
+		server.listen(PORT, () =>
 			console.log(`Server started on http://localhost:${PORT}`)
 		);
 	} catch (error) {
