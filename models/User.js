@@ -3,8 +3,8 @@ import mongoose, { Schema } from "mongoose";
 const userSchema = new Schema(
 	{
 		name: {
-			firstname: { type: String, required: true },
-			lastname: { type: String, required: true },
+			firstname: { type: String },
+			lastname: { type: String },
 		},
 		personal: {
 			email: { type: String, required: true, unique: true },

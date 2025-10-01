@@ -7,6 +7,7 @@ import {
 	ValidationError,
 } from "../utils/utils.js";
 import jwt from "jsonwebtoken";
+import mongoose from "mongoose";
 
 export async function loginSession(formData) {
 	const { email, password } = formData;
@@ -65,12 +66,20 @@ export async function logoutSession(userId) {
 export async function createAccount(formData) {
 	const { email, password, username, firstname, lastname } = formData;
 
+	const session = await mongoose.startSession();
+	session.startTransaction();
+
 	try {
-		const emailTaken = await User.findOne({ "personal.email": email });
+		const emailTaken = await User.findOne({ "personal.email": email }).session(
+			session
+		);
 		if (emailTaken) {
 			throw new ConflictError("Email already taken!");
 		}
-		const usernameTaken = await User.findOne({ "personal.username": username });
+
+		const usernameTaken = await User.findOne({
+			"personal.username": username,
+		}).session(session);
 		if (usernameTaken) {
 			throw new ConflictError("Username taken!");
 		}
@@ -89,13 +98,23 @@ export async function createAccount(formData) {
 			},
 		};
 
-		const user = await User.create(newUserData);
-		const createdUser = user.personal.username;
+		const user = await User.create([newUserData], { session });
+
+		await session.commitTransaction();
+
+		const createdUser = user[0].personal.username;
 		return { createdUser };
 	} catch (error) {
+		await session.abortTransaction();
+
 		if (error instanceof ConflictError) {
 			throw error;
 		}
-		throw new ServerError("Registration failed. Please try again.");
+
+		throw new ServerError(
+			`Error: ${error.message} Registration failed. Please try again.`
+		);
+	} finally {
+		session.endSession();
 	}
 }

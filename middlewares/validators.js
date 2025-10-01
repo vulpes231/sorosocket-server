@@ -17,7 +17,6 @@ const signupSchema = Joi.object({
 });
 
 export const verifyFormData = (req, res, next) => {
-	// Check if body exists
 	if (!req.body || Object.keys(req.body).length === 0) {
 		return next(new ValidationError("Request body is required"));
 	}
@@ -44,11 +43,11 @@ export const verifyToken = (req, res, next) => {
 		const authHeaders = req.headers.authorization || req.headers.Authorization;
 
 		if (!authHeaders) {
-			throw new AuthError("Authorization header required!");
+			throw new AuthError("You're not logged in!");
 		}
 
 		if (!authHeaders.startsWith("Bearer ")) {
-			throw new AuthError("Invalid token format! Use: Bearer <token>");
+			throw new AuthError("Invalid token format!");
 		}
 
 		const token = authHeaders.split(" ")[1];

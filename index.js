@@ -56,7 +56,7 @@ app.use((error, req, res, next) => {
 // ========== SERVER START ==========
 async function startServer() {
 	try {
-		// await connectDatabase();
+		await connectDatabase();
 
 		app.listen(PORT, () =>
 			console.log(`Server started on http://localhost:${PORT}`)
