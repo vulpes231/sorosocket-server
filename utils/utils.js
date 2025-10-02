@@ -4,6 +4,7 @@ import fs from "fs";
 import fsPromises from "fs/promises";
 import path from "path";
 import { fileURLToPath } from "url";
+import jwt from "jsonwebtoken";
 
 // Get __dirname equivalent for ES modules
 const __filename = fileURLToPath(import.meta.url);

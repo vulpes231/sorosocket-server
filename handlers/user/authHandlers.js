@@ -25,8 +25,10 @@ export const signinAccount = async (req, res, next) => {
 
 		res.cookie("jwt", refreshToken, {
 			httpOnly: true,
-			secure: true,
+			secure: process.env.NODE_ENV === "production", // Dynamic secure flag
+			sameSite: process.env.NODE_ENV === "production" ? "none" : "lax",
 			maxAge: 1000 * 60 * 60 * 24,
+			path: "/",
 		});
 
 		res.status(200).json({
@@ -48,8 +50,9 @@ export const signoutAccount = async (req, res, next) => {
 		if (isLoggedOut) {
 			res.clearCookie("jwt", {
 				httpOnly: true,
-				secure: true,
-				maxAge: 1000 * 60 * 60 * 24,
+				secure: process.env.NODE_ENV === "production", // Must match signin
+				sameSite: process.env.NODE_ENV === "production" ? "none" : "lax", // Must match signin
+				path: "/", // Must match signin
 			});
 		}
 

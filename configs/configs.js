@@ -12,10 +12,19 @@ const DATABASE_URI = process.env.DATABASE_URI;
 
 export const corsOptions = {
 	origin: function (origin, callback) {
-		if (!origin) return callback(null, true);
+		console.log("Incoming origin:", origin);
+		console.log("Allowed origins:", allowedOrigins);
+
+		if (!origin) {
+			console.log("No origin - allowing");
+			return callback(null, true);
+		}
+
 		if (allowedOrigins.includes(origin)) {
+			console.log("Origin allowed");
 			callback(null, true);
 		} else {
+			console.log("Origin rejected");
 			callback(new AccessError(`Origin ${origin} not allowed by CORS`), false);
 		}
 	},

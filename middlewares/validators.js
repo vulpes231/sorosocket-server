@@ -1,6 +1,5 @@
 import Joi from "joi";
 import { AuthError, ValidationError, verifyToken } from "../utils/utils.js";
-import jwt from "jsonwebtoken";
 
 const signinSchema = Joi.object({
 	email: Joi.string().email().required(),
